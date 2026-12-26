@@ -1,0 +1,55 @@
+import pytest
+from app import create_app
+
+
+@pytest.fixture()
+def client():
+    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+    return app.test_client()
+
+
+def payload(**overrides):
+    data = {"company": "Example Co", "role": "Junior Developer", "status": "applied"}
+    data.update(overrides)
+    return data
+
+
+def test_health(client):
+    assert client.get("/health").get_json() == {"status": "ok"}
+
+
+def test_create_application(client):
+    res = client.post("/applications", json=payload())
+    assert res.status_code == 201
+    assert res.get_json()["company"] == "Example Co"
+
+
+def test_create_requires_company_and_role(client):
+    res = client.post("/applications", json={"status": "applied"})
+    assert res.status_code == 422
+    assert set(res.get_json()["errors"]) == {"company", "role"}
+
+
+def test_invalid_status_rejected(client):
+    assert client.post("/applications", json=payload(status="unknown")).status_code == 422
+
+
+def test_filter_by_status_and_company(client):
+    client.post("/applications", json=payload())
+    client.post("/applications", json=payload(company="Other Ltd", status="interview"))
+    rows = client.get("/applications?status=interview").get_json()
+    assert [r["company"] for r in rows] == ["Other Ltd"]
+    assert len(client.get("/applications?company=example").get_json()) == 1
+
+
+def test_update_status(client):
+    item = client.post("/applications", json=payload()).get_json()
+    res = client.patch(f"/applications/{item['id']}", json={"status": "offer"})
+    assert res.get_json()["status"] == "offer"
+
+
+def test_delete_and_stats(client):
+    item = client.post("/applications", json=payload()).get_json()
+    assert client.get("/stats").get_json()["total"] == 1
+    assert client.delete(f"/applications/{item['id']}").status_code == 204
+    assert client.get(f"/applications/{item['id']}").status_code == 404
