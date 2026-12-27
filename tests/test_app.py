@@ -53,3 +53,38 @@ def test_delete_and_stats(client):
     assert client.get("/stats").get_json()["total"] == 1
     assert client.delete(f"/applications/{item['id']}").status_code == 204
     assert client.get(f"/applications/{item['id']}").status_code == 404
+
+
+
+def test_patch_empty_body_is_noop_and_unknown_id_404(client):
+    created = client.post("/applications", json=payload()).get_json()
+    app_id = created["id"]
+
+    # An empty PATCH has nothing to update, so the row is left as-is.
+    res = client.patch(f"/applications/{app_id}", json={})
+    assert res.status_code == 200
+    assert res.get_json()["status"] == "applied"
+
+    # Updating an application that does not exist is a 404, not a create.
+    res = client.patch("/applications/999", json={"status": "offer"})
+    assert res.status_code == 404
+
+    # The original row is unchanged by either request.
+    row = client.get(f"/applications/{app_id}").get_json()
+    assert row["status"] == "applied"
+
+
+def test_create_trims_whitespace_and_rejects_non_json(client):
+    res = client.post(
+        "/applications",
+        json={"company": "  Northwind Labs  ", "role": "  QA Tester  "},
+    )
+    assert res.status_code == 201
+    created = res.get_json()
+    assert created["company"] == "Northwind Labs"
+    assert created["role"] == "QA Tester"
+
+    res = client.post(
+        "/applications", data="company=Acme", content_type="text/plain"
+    )
+    assert res.status_code == 422
