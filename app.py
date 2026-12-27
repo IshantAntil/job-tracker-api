@@ -29,7 +29,7 @@ class Application(db.Model):
 def _validate(data, partial=False):
     errors = {}
     for field in ("company", "role"):
-        if not partial and not str(data.get(field, "")).strip():
+        if (not partial or field in data) and not str(data.get(field, "")).strip():
             errors[field] = "required"
     if "status" in data and data["status"] not in STATUSES:
         errors["status"] = f"must be one of {sorted(STATUSES)}"
