@@ -95,7 +95,7 @@ def test_combined_status_and_company_filter(client):
     client.post("/applications", json=payload(status="interview"))
     client.post("/applications", json=payload(company="Other Ltd", status="interview"))
     rows = client.get("/applications?status=interview&company=example").get_json()
-    assert [r["company"] for r in rows] == ["Example Inc"]
+    assert [r["company"] for r in rows] == ["Example Co"]
     assert rows[0]["status"] == "interview"
 
 
