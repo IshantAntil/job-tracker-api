@@ -88,3 +88,16 @@ def test_create_trims_whitespace_and_rejects_non_json(client):
         "/applications", data="company=Acme", content_type="text/plain"
     )
     assert res.status_code == 422
+
+
+def test_combined_status_and_company_filter(client):
+    client.post("/applications", json=payload())
+    client.post("/applications", json=payload(status="interview"))
+    client.post("/applications", json=payload(company="Other Ltd", status="interview"))
+    rows = client.get("/applications?status=interview&company=example").get_json()
+    assert [r["company"] for r in rows] == ["Example Inc"]
+    assert rows[0]["status"] == "interview"
+
+
+def test_delete_unknown_id_returns_404(client):
+    assert client.delete("/applications/999").status_code == 404
