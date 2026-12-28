@@ -150,3 +150,11 @@ def test_patch_rejects_blank_fields_and_bad_status(client):
     assert row["company"] == "Example Co"
     assert row["role"] == "Junior Developer"
     assert row["status"] == "applied"
+
+
+
+def test_search_matches_role_case_insensitively(client):
+    client.post("/applications", json=payload())
+    client.post("/applications", json=payload(company="Other Ltd", role="QA Analyst"))
+    rows = client.get("/applications?q=qa analyst").get_json()
+    assert [r["company"] for r in rows] == ["Other Ltd"]
