@@ -132,3 +132,21 @@ def test_patch_can_correct_applied_on(client):
 
 
 
+def test_patch_rejects_blank_fields_and_bad_status(client):
+    created = client.post("/applications", json=payload()).get_json()
+    url = f"/applications/{created['id']}"
+
+    # Blank company/role on a partial update must not wipe the stored values.
+    for field in ("company", "role"):
+        res = client.patch(url, json={field: "   "})
+        assert res.status_code == 422
+        assert field in res.get_json()["errors"]
+
+    res = client.patch(url, json={"status": "unknown"})
+    assert res.status_code == 422
+    assert "status" in res.get_json()["errors"]
+
+    row = client.get(url).get_json()
+    assert row["company"] == "Example Co"
+    assert row["role"] == "Junior Developer"
+    assert row["status"] == "applied"
