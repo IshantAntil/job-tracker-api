@@ -158,3 +158,11 @@ def test_search_matches_role_case_insensitively(client):
     client.post("/applications", json=payload(company="Other Ltd", role="QA Analyst"))
     rows = client.get("/applications?q=qa analyst").get_json()
     assert [r["company"] for r in rows] == ["Other Ltd"]
+
+
+
+def test_search_with_no_matches_returns_empty_list(client):
+    client.post("/applications", json=payload())
+    res = client.get("/applications?q=no-such-company")
+    assert res.status_code == 200
+    assert res.get_json() == []
