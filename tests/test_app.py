@@ -101,3 +101,17 @@ def test_combined_status_and_company_filter(client):
 
 def test_delete_unknown_id_returns_404(client):
     assert client.delete("/applications/999").status_code == 404
+
+
+
+def test_stats_counts_each_status_including_zero(client):
+    client.post("/applications", json=payload())
+    client.post("/applications", json=payload(status="interview"))
+    client.post("/applications", json=payload(company="Other Ltd", status="interview"))
+
+    data = client.get("/stats").get_json()
+
+    assert data["total"] == 3
+    assert data["by_status"]["applied"] == 1
+    assert data["by_status"]["interview"] == 2
+    assert data["by_status"]["offer"] == 0
