@@ -166,3 +166,10 @@ def test_search_with_no_matches_returns_empty_list(client):
     res = client.get("/applications?q=no-such-company")
     assert res.status_code == 200
     assert res.get_json() == []
+
+
+
+def test_status_is_normalized_on_create(client):
+    res = client.post("/applications", json=payload(status=" Interview "))
+    assert res.status_code == 201
+    assert res.get_json()["status"] == "interview"
