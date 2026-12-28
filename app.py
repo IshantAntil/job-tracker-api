@@ -33,6 +33,11 @@ def _validate(data, partial=False):
             errors[field] = "required"
     if "status" in data and data["status"] not in STATUSES:
         errors["status"] = f"must be one of {sorted(STATUSES)}"
+    if "applied_on" in data:
+        try:
+            date.fromisoformat(data["applied_on"])
+        except (TypeError, ValueError):
+            errors["applied_on"] = "use YYYY-MM-DD"
     return errors
 
 
@@ -89,9 +94,9 @@ def create_app(config=None):
         errors = _validate(data, partial=True)
         if errors:
             return jsonify(errors=errors), 422
-        for field in ("company", "role", "status", "location", "notes"):
+        for field in ("company", "role", "status", "location", "notes", "applied_on"):
             if field in data:
-                setattr(item, field, data[field])
+                setattr(item, field, date.fromisoformat(data[field]) if field == "applied_on" else data[field])
         db.session.commit()
         return jsonify(item.to_dict())
 
