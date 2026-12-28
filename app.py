@@ -3,6 +3,7 @@ import os
 from datetime import date, datetime, timezone
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import or_
 
 db = SQLAlchemy()
 STATUSES = {"applied", "screening", "interview", "offer", "rejected", "withdrawn"}
@@ -80,6 +81,9 @@ def create_app(config=None):
             query = query.filter_by(status=request.args["status"])
         if request.args.get("company"):
             query = query.filter(Application.company.ilike(f"%{request.args['company']}%"))
+        if request.args.get("q"):
+            term = f"%{request.args['q']}%"
+            query = query.filter(or_(Application.company.ilike(term), Application.role.ilike(term)))
         items = query.order_by(Application.applied_on.desc(), Application.id.desc()).all()
         return jsonify([i.to_dict() for i in items])
 
