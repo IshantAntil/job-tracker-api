@@ -115,3 +115,20 @@ def test_stats_counts_each_status_including_zero(client):
     assert data["by_status"]["applied"] == 1
     assert data["by_status"]["interview"] == 2
     assert data["by_status"]["offer"] == 0
+
+def test_patch_can_correct_applied_on(client):
+    created = client.post("/applications", json=payload()).get_json()
+    res = client.patch(f"/applications/{created['id']}", json={"applied_on": "2026-01-15"})
+    assert res.status_code == 200
+    assert res.get_json()["applied_on"] == "2026-01-15"
+    bad = client.patch(f"/applications/{created['id']}", json={"applied_on": "15/01/2026"})
+    assert bad.status_code == 422
+    assert "applied_on" in bad.get_json()["errors"]
+
+
+
+
+
+
+
+
