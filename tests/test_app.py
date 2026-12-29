@@ -195,3 +195,12 @@ def test_patch_normalizes_status_and_keeps_other_fields(client):
     assert row["company"] == "Example Co"
     assert row["role"] == "Junior Developer"
     assert client.get(url).get_json()["status"] == "offer"
+
+
+
+def test_deleted_application_is_gone_from_list_and_detail(client):
+    created = client.post("/applications", json=payload()).get_json()
+    url = f"/applications/{created['id']}"
+    assert client.delete(url).status_code in (200, 204)
+    assert client.get(url).status_code == 404
+    assert client.get("/applications").get_json() == []
