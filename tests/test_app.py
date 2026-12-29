@@ -173,3 +173,13 @@ def test_status_is_normalized_on_create(client):
     res = client.post("/applications", json=payload(status=" Interview "))
     assert res.status_code == 201
     assert res.get_json()["status"] == "interview"
+
+
+def test_get_unknown_application_returns_404(client):
+    res = client.get("/applications/9999")
+    assert res.status_code == 404
+    
+
+
+
+
