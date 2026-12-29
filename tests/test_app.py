@@ -183,3 +183,15 @@ def test_get_unknown_application_returns_404(client):
 
 
 
+
+
+def test_patch_normalizes_status_and_keeps_other_fields(client):
+    created = client.post("/applications", json=payload()).get_json()
+    url = f"/applications/{created['id']}"
+    res = client.patch(url, json={"status": " Offer "})
+    assert res.status_code == 200
+    row = res.get_json()
+    assert row["status"] == "offer"
+    assert row["company"] == "Example Co"
+    assert row["role"] == "Junior Developer"
+    assert client.get(url).get_json()["status"] == "offer"
