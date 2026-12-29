@@ -204,3 +204,13 @@ def test_deleted_application_is_gone_from_list_and_detail(client):
     assert client.delete(url).status_code in (200, 204)
     assert client.get(url).status_code == 404
     assert client.get("/applications").get_json() == []
+
+
+
+def test_search_and_status_filters_apply_together(client):
+    client.post("/applications", json=payload())
+    client.post("/applications", json=payload(company="Example Labs", role="QA Analyst", status="interview"))
+    client.post("/applications", json=payload(company="Other Ltd", status="interview"))
+    rows = client.get("/applications?q=example&status=interview").get_json()
+    assert [r["company"] for r in rows] == ["Example Labs"]
+    assert rows[0]["status"] == "interview"
