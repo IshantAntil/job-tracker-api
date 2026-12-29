@@ -27,12 +27,16 @@ class Application(db.Model):
                 "notes": self.notes}
 
 
+def _normalize_status(value):
+    return value.strip().lower() if isinstance(value, str) else value
+
+
 def _validate(data, partial=False):
     errors = {}
     for field in ("company", "role"):
         if (not partial or field in data) and not str(data.get(field, "")).strip():
             errors[field] = "required"
-    if "status" in data and data["status"] not in STATUSES:
+    if "status" in data and _normalize_status(data["status"]) not in STATUSES:
         errors["status"] = f"must be one of {sorted(STATUSES)}"
     if "applied_on" in data:
         try:
@@ -63,7 +67,7 @@ def create_app(config=None):
         if errors:
             return jsonify(errors=errors), 422
         item = Application(company=data["company"].strip(), role=data["role"].strip(),
-                           status=data.get("status", "applied"),
+                           status=_normalize_status(data.get("status", "applied")),
                            location=data.get("location", ""), notes=data.get("notes", ""))
         if data.get("applied_on"):
             try:
@@ -100,7 +104,8 @@ def create_app(config=None):
             return jsonify(errors=errors), 422
         for field in ("company", "role", "status", "location", "notes", "applied_on"):
             if field in data:
-                setattr(item, field, date.fromisoformat(data[field]) if field == "applied_on" else data[field])
+                value = date.fromisoformat(data[field]) if field == "applied_on" else data[field]
+                setattr(item, field, _normalize_status(value) if field == "status" else value)
         db.session.commit()
         return jsonify(item.to_dict())
 
