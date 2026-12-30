@@ -241,3 +241,9 @@ def test_create_without_status_defaults_to_applied(client):
     assert res.get_json()["status"] == "applied"
 
 
+def test_list_orders_by_applied_on_newest_first(client):
+    client.post("/applications", json=payload(company="Older Co", applied_on="2026-01-10"))
+    client.post("/applications", json=payload(company="Newer Co", applied_on="2026-02-01"))
+    rows = client.get("/applications").get_json()
+    assert [r["company"] for r in rows] == ["Newer Co", "Older Co"]
+    assert rows[0]["applied_on"] == "2026-02-01"
