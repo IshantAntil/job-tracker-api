@@ -214,3 +214,16 @@ def test_search_and_status_filters_apply_together(client):
     rows = client.get("/applications?q=example&status=interview").get_json()
     assert [r["company"] for r in rows] == ["Example Labs"]
     assert rows[0]["status"] == "interview"
+
+
+
+def test_get_application_by_id_returns_created_fields(client):
+    created = client.post("/applications", json=payload(location="Toronto, ON")).get_json()
+    res = client.get(f"/applications/{created['id']}")
+    assert res.status_code == 200
+    row = res.get_json()
+    assert row["id"] == created["id"]
+    assert row["company"] == "Example Co"
+    assert row["role"] == "Junior Developer"
+    assert row["location"] == "Toronto, ON"
+    assert row["status"] == "applied"
