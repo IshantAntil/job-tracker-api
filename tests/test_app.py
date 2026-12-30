@@ -233,3 +233,11 @@ def test_get_application_by_id_returns_created_fields(client):
 def test_patch_unknown_application_returns_404(client):
     res = client.patch("/applications/9999", json={"status": "offer"})
     assert res.status_code == 404
+
+
+def test_create_without_status_defaults_to_applied(client):
+    res = client.post("/applications", json={"company": "Northwind", "role": "QA Analyst"})
+    assert res.status_code == 201
+    assert res.get_json()["status"] == "applied"
+
+
