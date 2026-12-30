@@ -227,3 +227,9 @@ def test_get_application_by_id_returns_created_fields(client):
     assert row["role"] == "Junior Developer"
     assert row["location"] == "Toronto, ON"
     assert row["status"] == "applied"
+
+
+
+def test_patch_unknown_application_returns_404(client):
+    res = client.patch("/applications/9999", json={"status": "offer"})
+    assert res.status_code == 404
