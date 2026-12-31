@@ -295,3 +295,9 @@ def test_patch_location_only_keeps_other_fields(client):
 
 
 
+
+
+def test_list_is_empty_before_any_applications(client):
+    res = client.get("/applications")
+    assert res.status_code == 200
+    assert res.get_json() == []
