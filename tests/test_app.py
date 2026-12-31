@@ -301,3 +301,19 @@ def test_list_is_empty_before_any_applications(client):
     res = client.get("/applications")
     assert res.status_code == 200
     assert res.get_json() == []
+
+
+
+def test_patch_role_only_keeps_other_fields(client):
+    created = client.post(
+        "/applications",
+        json=payload(location="Toronto, ON", notes="referral", status="interview"),
+    ).get_json()
+    res = client.patch(f"/applications/{created['id']}", json={"role": "QA Analyst"})
+    assert res.status_code == 200
+    row = res.get_json()
+    assert row["role"] == "QA Analyst"
+    assert row["company"] == created["company"]
+    assert row["location"] == "Toronto, ON"
+    assert row["notes"] == "referral"
+    assert row["status"] == "interview"
