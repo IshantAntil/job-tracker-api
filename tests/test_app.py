@@ -259,3 +259,10 @@ def test_filter_by_status_with_no_matches_returns_empty_list(client):
 
 
 
+
+
+def test_company_filter_is_case_insensitive_partial_match(client):
+    client.post("/applications", json=payload(company="Northwind Traders"))
+    client.post("/applications", json=payload(company="Example Co"))
+    rows = client.get("/applications?company=northwind").get_json()
+    assert [r["company"] for r in rows] == ["Northwind Traders"]
