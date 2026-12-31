@@ -275,3 +275,23 @@ def test_search_matches_role_text(client):
     rows = client.get("/applications?q=qa%20analyst").get_json()
     assert [r["company"] for r in rows] == ["Example Co"]
     assert rows[0]["role"] == "QA Analyst"
+
+
+def test_patch_location_only_keeps_other_fields(client):
+    created = client.post("/applications", json=payload(location="Toronto, ON")).get_json()
+    res = client.patch(f"/applications/{created['id']}", json={"location": "Remote, Canada"})
+    assert res.status_code == 200
+    row = res.get_json()
+    assert row["location"] == "Remote, Canada"
+    assert row["company"] == created["company"]
+    assert row["role"] == created["role"]
+    assert row["status"] == created["status"]
+
+
+
+
+
+
+
+
+
