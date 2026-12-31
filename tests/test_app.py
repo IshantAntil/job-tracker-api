@@ -266,3 +266,12 @@ def test_company_filter_is_case_insensitive_partial_match(client):
     client.post("/applications", json=payload(company="Example Co"))
     rows = client.get("/applications?company=northwind").get_json()
     assert [r["company"] for r in rows] == ["Northwind Traders"]
+
+
+
+def test_search_matches_role_text(client):
+    client.post("/applications", json=payload(company="Example Co", role="QA Analyst"))
+    client.post("/applications", json=payload(company="Other Ltd", role="Junior Developer"))
+    rows = client.get("/applications?q=qa%20analyst").get_json()
+    assert [r["company"] for r in rows] == ["Example Co"]
+    assert rows[0]["role"] == "QA Analyst"
