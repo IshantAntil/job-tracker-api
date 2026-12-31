@@ -247,3 +247,15 @@ def test_list_orders_by_applied_on_newest_first(client):
     rows = client.get("/applications").get_json()
     assert [r["company"] for r in rows] == ["Newer Co", "Older Co"]
     assert rows[0]["applied_on"] == "2026-02-01"
+
+
+def test_filter_by_status_with_no_matches_returns_empty_list(client):
+    client.post("/applications", json=payload())
+    res = client.get("/applications?status=offer")
+    assert res.status_code == 200
+    assert res.get_json() == []
+
+
+
+
+
